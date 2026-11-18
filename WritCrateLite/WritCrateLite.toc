@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: WritCrateLite
+## Category: Auction House
+## Notes: Compare the auction costs of Craftsman's Writs and Waylaid Crate bundles.
+## Version: 0.1.1
+## Dependencies: AuctionPriceLite
+## X-License: GPL-3.0-or-later
+
+Writs.lua
+TurnIns.lua
+Crates.lua
+Costs.lua
+Window.lua
+Core.lua

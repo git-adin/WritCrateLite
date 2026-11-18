@@ -1,0 +1,36 @@
+-- Data: ForeverDB.net (https://foreverdb.net), build 1.60.1.70938. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
+-- Derived from ForeverDB Data/Favor.lua and Data/SearchNames.lua.
+local _, ns = ...
+-- Crate item ID, English fallback name, alternating item ID and count for each bundle.
+ns.crates = {
+    { 248682, "Apprentice Herbs", { 2447, 20, 765, 20, 2449, 10, 785, 10, 2450, 10 } },
+    { 248683, "Apprentice Ore", { 2770, 20, 2771, 20 } },
+    { 248684, "Apprentice Textiles", { 2589, 40, 2318, 20 } },
+    { 248685, "Apprentice Curiosities", { 10940, 20, 10939, 4, 10978, 6, 11084, 2 } },
+    { 248686, "Journeyman Herbs", { 3820, 10, 2453, 10, 3355, 10, 3369, 10, 3356, 10 } },
+    { 248687, "Journeyman Ore", { 2775, 10, 2772, 20 } },
+    { 248688, "Journeyman Textiles", { 2592, 20, 4306, 40, 2319, 20 } },
+    { 248689, "Journeyman Curiosities", { 11083, 20, 11082, 4, 11138, 6, 11139, 2 } },
+    { 248702, "Apprentice Fabrics", { 4231, 2, 2996, 20 } },
+    { 248703, "Apprentice Ingots", { 2840, 20, 3576, 20, 2841, 10 } },
+    { 248704, "Apprentice Parts", { 4359, 16, 4361, 16, 4363, 4 } },
+    { 248705, "Journeyman Fabrics", { 2997, 6, 4305, 10, 4233, 2 } },
+    { 248706, "Journeyman Ingots", { 2842, 10, 3575, 20 } },
+    { 248707, "Journeyman Parts", { 4371, 8, 4375, 7, 4382, 4, 10558, 45 } },
+    { 248690, "Earthly Expert Herbs", { 3357, 20, 3818, 10, 3821, 10, 3358, 10 } },
+    { 248691, "Flowering Expert Herbs", { 3819, 10, 4625, 10, 8831, 20, 8836, 10 } },
+    { 248692, "Expert Ore", { 2776, 10, 3858, 20 } },
+    { 248693, "Expert Textiles", { 4338, 40, 4234, 20 } },
+    { 248694, "Expert Curiosities", { 11137, 20, 11135, 4, 11177, 6, 11178, 2 } },
+    { 248708, "Expert Fabrics", { 4339, 8, 4236, 2 } },
+    { 248709, "Expert Ingots", { 3860, 20, 3859, 15, 3577, 10 } },
+    { 248710, "Expert Parts", { 4387, 8, 10559, 5, 10560, 12, 10561, 5 } },
+    { 248695, "Earthly Artisan Herbs", { 13464, 10, 8838, 20, 8839, 10, 8845, 10, 8846, 10 } },
+    { 248696, "Flowering Artisan Herbs", { 13463, 20, 13465, 20, 13466, 20, 13467, 20 } },
+    { 248697, "Artisan Ore", { 7911, 10, 10620, 20, 11370, 20 } },
+    { 248698, "Artisan Textiles", { 14047, 40, 4304, 20, 8170, 20 } },
+    { 248699, "Artisan Curiosities", { 11176, 20, 11175, 4, 14343, 6, 14344, 2 } },
+    { 248711, "Artisan Fabrics", { 14048, 8, 8172, 2 } },
+    { 248712, "Artisan Ingots", { 11371, 2, 6037, 10, 12359, 20 } },
+    { 248713, "Artisan Parts", { 15994, 5, 18631, 5, 16000, 2 } },
+}
