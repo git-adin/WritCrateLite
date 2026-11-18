@@ -4,29 +4,35 @@ Compare the Auction House cost of completing Craftsman's Writs and Waylaid
 Crates in **World of Warcraft: Forever**.
 
 1. Close WoW and extract the ZIP into `_forever_/Interface/AddOns/`.
-   The ZIP includes WritCrateLite and AuctionPriceLite 0.2.2. Keep your
-   installed AuctionPriceLite if it is newer than the bundled version.
-2. Enable both addons. Open the Auction House and click **Scan Prices** on the
-   **Buy** tab. Keep the Auction House open until the scan finishes.
+2. Enable WritCrateLite and update prices in your preferred Auction House addon.
 3. Type `/wcl` to open the comparison. Filter by Writs or Crates, search by
    English name or item ID, and select a row to see its requirements. Hover a
    supported item in your bags or open its chat link for a quick estimate.
+
+Click **Price** in the comparison window to switch between available providers.
+WritCrateLite remembers your choice and uses one provider per comparison.
+When your preferred provider is unavailable, it checks AuctionPriceLite,
+Auctionator, then TradeSkillMaster. With no price provider, you can still
+browse requirements and see known turn-in zones. Click **Refresh** or reopen
+the window after updating prices in an external addon.
+
+| Provider | Estimate | Average column |
+| --- | --- | --- |
+| AuctionPriceLite 0.2.0+ | Saved minimum unit buyout | Quantity-weighted unit asking price from the last full scan |
+| Auctionator | Last scanned unit price | Unavailable |
+| TradeSkillMaster | `DBMinBuyout` | `DBMarket`, TSM's weighted historical market value |
 
 Writ tooltips also show the turn-in zone. For a quest ready to turn in, the
 tooltip uses the game's destination waypoint when it identifies a zone.
 Other writs use the bundled turn-in data and display **Unknown** when a
 destination is unavailable.
 
-The comparison sorts by the lowest estimated completion cost. Each crate
-accepts one of the listed bundles. Its row shows the cheapest bundle with a
-saved buyout and the scan-based average for that same bundle. The details pane
-shows all alternatives and highlights the cheapest priced one.
-
-| Column | Calculation |
-| --- | --- |
-| Lowest est. | Required quantities × the latest saved minimum unit buyouts. |
-| Scan avg. | Required quantities × quantity-weighted average unit asking prices from the last full scan. |
-| — | One or more required quotes are missing. |
+The comparison multiplies each unit quote by the required quantity and sorts
+by estimated completion cost. Each crate accepts one bundle. Its row shows
+the cheapest priced bundle and the average or market value of that same
+bundle. If only average or market quotes are available, it shows the cheapest
+bundle using those quotes. The details pane shows all alternatives. A dash
+means a required quote is missing or the provider lacks that metric.
 
 Costs assume you already have the writ or crate. Check **Include writ or crate
 purchase** in the comparison window to add its saved Auction House price.

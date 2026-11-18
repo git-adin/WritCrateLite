@@ -71,12 +71,18 @@ end
 
 local function Refresh()
     if not window or not window:IsShown() then return end
-    local api = AuctionPriceLite
-    local quote = api and api.GetItemPrice
-    if not quote then
-        window.status:SetText("Update AuctionPriceLite to 0.2.0 or later.")
-        return
+    local provider = ns.GetPriceProvider()
+    local quotes = {}
+    local function Quote(itemID)
+        if not provider then return end
+        if not quotes[itemID] then quotes[itemID] = { provider.quote(itemID) } end
+        return unpack(quotes[itemID], 1, 2)
     end
+    window.source:SetText("Price: " .. (provider and provider.name or "None"))
+    window.source:SetEnabled(#ns.GetAvailablePriceProviders() > 1)
+    local averageLabel = provider and provider.averageLabel or "Average"
+    window.averageLabel:SetText(averageLabel)
+    window.detailAverageLabel:SetText(averageLabel)
 
     for _, row in ipairs(filters) do window.filterButtons[row[2]]:SetEnabled(filter ~= row[2]) end
 
@@ -86,13 +92,15 @@ local function Refresh()
     for _, entry in ipairs(ns.catalog) do
         if (filter == "all" or entry.kind == filter)
             and (entry.searchName:find(query, 1, true) or tostring(entry.itemID) == query) then
-            local best, options, priced = ns.Estimate(entry, quote, includePurchase)
+            local best, options, priced = ns.Estimate(entry, Quote, includePurchase)
             results[#results + 1] = { entry = entry, best = best, options = options, priced = priced }
         end
     end
     table.sort(results, function(a, b)
         local lowA, lowB = a.best.minimum or math.huge, b.best.minimum or math.huge
         if lowA ~= lowB then return lowA < lowB end
+        local avgA, avgB = a.best.average or math.huge, b.best.average or math.huge
+        if avgA ~= avgB then return avgA < avgB end
         if a.entry.name ~= b.entry.name then return a.entry.name < b.entry.name end
         return a.entry.itemID < b.entry.itemID
     end)
@@ -122,13 +130,8 @@ local function Refresh()
     window.previous:SetEnabled(page > 1)
     window.next:SetEnabled(page < pages)
     window.page:SetText(("%d results · Page %d of %d"):format(#results, page, pages))
-    local scannedAt, hasAverages = api.GetScanTime()
-    if hasAverages then
-        window.status:SetText("Last full scan  " .. date("%Y-%m-%d %H:%M", scannedAt)
-            .. "   ·   — means a saved price is missing")
-    else
-        window.status:SetText("Run Scan Prices in AuctionPriceLite to populate scan averages.")
-    end
+    window.status:SetText(provider and provider.status()
+        or "Enable AuctionPriceLite, Auctionator, or TradeSkillMaster to show prices.")
 end
 
 function ns.QueueRefresh()
@@ -143,6 +146,18 @@ end
 local function ResetPage()
     page, selectedID = 1, nil
     Refresh()
+end
+
+local function CyclePriceProvider()
+    local active = ns.GetPriceProvider()
+    local providers = ns.GetAvailablePriceProviders()
+    for index, provider in ipairs(providers) do
+        if provider == active then
+            ns.SelectPriceProvider(providers[index % #providers + 1])
+            ResetPage()
+            return
+        end
+    end
 end
 
 local function CreateWindow()
@@ -186,15 +201,16 @@ local function CreateWindow()
     purchase:SetScript("OnClick", ResetPage)
     Text(purchase, "GameFontNormalSmall", 180, 28, -8):SetText("Include writ or crate purchase")
     window.purchase = purchase
+    window.source = Button(window, "Price: None", 166, 680, -34, CyclePriceProvider)
 
     Text(window, "GameFontNormalSmall", 200, 22, -73):SetText("Writ or crate")
     Text(window, "GameFontNormalSmall", 101, 223, -73, "RIGHT"):SetText("Lowest est.")
-    Text(window, "GameFontNormalSmall", 101, 326, -73, "RIGHT"):SetText("Scan avg.")
+    window.averageLabel = Text(window, "GameFontNormalSmall", 101, 326, -73, "RIGHT")
     window.detailTitle = Text(window, "GameFontNormal", 370, 472, -73)
     window.detailHint = Text(window, "GameFontHighlightSmall", 370, 472, -95)
     Text(window, "GameFontNormalSmall", 160, 472, -123):SetText("Required items")
     Text(window, "GameFontNormalSmall", 101, 639, -123, "RIGHT"):SetText("Lowest est.")
-    Text(window, "GameFontNormalSmall", 101, 742, -123, "RIGHT"):SetText("Scan avg.")
+    window.detailAverageLabel = Text(window, "GameFontNormalSmall", 101, 742, -123, "RIGHT")
 
     window.rows, window.details = {}, {}
     for index = 1, pageSize do
@@ -221,7 +237,8 @@ local function CreateWindow()
         Refresh()
     end)
     window.page = Text(window, "GameFontHighlightSmall", 244, 183, -418)
-    window.status = Text(window, "GameFontHighlightSmall", 828, 22, -455)
+    window.status = Text(window, "GameFontHighlightSmall", 730, 22, -455)
+    Button(window, "Refresh", 82, 764, -448, Refresh)
     window:SetScript("OnShow", Refresh)
     window:SetScript("OnHide", function() search:ClearFocus() end)
 end

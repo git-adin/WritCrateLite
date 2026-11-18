@@ -81,6 +81,7 @@ TooltipDataProcessor = {
 }
 GameTooltip = CreateFrame()
 function GameTooltip:GetPrimaryTooltipData() return self.data end
+function GameTooltip:GetPrimaryTooltipInfo() return nil end
 
 AuctionPriceLiteDB = { snapshots = {
     ["1:15:Horde"] = { prices = { [5633] = 99 }, count = 1, scannedAt = 100 },
@@ -154,5 +155,47 @@ UnitFactionGroup = function() return "Alliance" end
 Fire("PLAYER_ENTERING_WORLD")
 assert(quote(5633) == 1)
 assert(not quote(248694))
+
+-- Read prices without AuctionPriceLite installed, including missing quotes.
+local localProvider = AuctionPriceLite
+AuctionPriceLite = nil
+table.remove(tooltipHooks, 1)
+wcl.QueueRefresh()
+assert(window.source:GetText() == "Price: None" and not window.source.enabled)
+assert(window.rows[1].entryID == 248694 and window.rows[1].minimum:GetText():find("—", 1, true))
+assert(TooltipLines(264061):find("Turn-in zone  Moonglade", 1, true))
+
+Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(caller, id)
+    assert(caller == "WritCrateLite")
+    if id == 5633 then return 300 end
+    error("Missing quote")
+end } } }
+TSM_API = { GetCustomPriceValue = function(source, item)
+    if item == "i:5633" then
+        if source == "DBMinBuyout" then return 200 end
+        if source == "DBMarket" then return 400 end
+    elseif item == "i:248694" or item == "i:11135" then
+        return source == "DBMarket" and 10 or 0
+    end
+    return nil
+end }
+wcl.QueueRefresh()
+assert(window.source:GetText() == "Price: Auctionator" and window.source.enabled)
+writ = TooltipLines(264061)
+assert(writ:find("Material 5633  300", 1, true))
+assert(not writ:find("Scan average", 1, true))
+window.source.scripts.OnClick(window.source)
+assert(WritCrateLiteDB.priceProvider == "tsm")
+assert(window.source:GetText() == "Price: TradeSkillMaster")
+assert(window.averageLabel:GetText() == "Market value")
+assert(window.rows[1].average:GetText() == "50")
+writ = TooltipLines(264061)
+assert(writ:find("Material 5633  200", 1, true))
+assert(writ:find("Market value  400", 1, true))
+AuctionPriceLite = localProvider
+assert(wcl.GetPriceProvider().id == "tsm")
+TSM_API = nil
+assert(wcl.GetPriceProvider().id == "auctionpricelite")
+assert(WritCrateLiteDB.priceProvider == "tsm")
 ''')
 print("WritCrateLite integration checks passed.")

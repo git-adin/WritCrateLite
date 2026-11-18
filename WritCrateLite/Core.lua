@@ -30,10 +30,11 @@ local function AddTooltipCost(tooltip, data)
         tooltip:AddDoubleLine("Turn-in zone", GetTurnInZone(entry.itemID) or "Unknown",
             0.39, 0.84, 0.73, 1, 1, 1)
     end
-    if not AuctionPriceLite or not AuctionPriceLite.GetItemPrice then return end
+    local provider = ns.GetPriceProvider()
+    if not provider then return end
 
-    local best, options, priced = ns.Estimate(entry, AuctionPriceLite.GetItemPrice)
-    tooltip:AddLine("AH completion estimate", 0.39, 0.84, 0.73)
+    local best, options, priced = ns.Estimate(entry, provider.quote)
+    tooltip:AddLine("AH completion estimate · " .. provider.name, 0.39, 0.84, 0.73)
     if entry.kind == "writ" then
         tooltip:AddDoubleLine(ns.MaterialLabel(best.items), ns.Money(best.minimum))
     else
@@ -42,9 +43,11 @@ local function AddTooltipCost(tooltip, data)
             if option == best and best.minimum then label = label .. " (lowest priced)" end
             tooltip:AddDoubleLine(label, ns.Money(option.minimum))
         end
-        if priced < #options then tooltip:AddLine("Some bundles lack saved buyouts.", 0.7, 0.7, 0.7) end
+        if priced < #options then tooltip:AddLine("Some bundles lack price quotes.", 0.7, 0.7, 0.7) end
     end
-    tooltip:AddDoubleLine("Scan average", ns.Money(best.average))
+    if provider.averageLabel then
+        tooltip:AddDoubleLine(provider.averageLabel, ns.Money(best.average))
+    end
 end
 
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, AddTooltipCost)

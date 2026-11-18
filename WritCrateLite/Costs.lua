@@ -35,7 +35,7 @@ function ns.Estimate(entry, quote, includePurchase)
     local minimum, average = 0, 0
     if includePurchase then minimum, average = quote(entry.itemID) end
 
-    local options, best, priced = {}, nil, 0
+    local options, best, bestAverage, priced = {}, nil, nil, 0
     for _, bundle in ipairs(entry.bundles) do
         local option = { items = bundle, minimum = minimum, average = average }
         for _, item in ipairs(bundle) do
@@ -48,9 +48,12 @@ function ns.Estimate(entry, quote, includePurchase)
             priced = priced + 1
             if not best or option.minimum < best.minimum then best = option end
         end
+        if option.average and (not bestAverage or option.average < bestAverage.average) then
+            bestAverage = option
+        end
     end
 
-    return best or options[1], options, priced
+    return best or bestAverage or options[1], options, priced
 end
 
 function ns.Money(copper)
