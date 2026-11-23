@@ -92,13 +92,14 @@ prices = {
 scanTime = 10000
 EventRegistry:TriggerEvent("AuctionPriceLite.PricesChanged")
 local crate = wcl.byID[248694]
-local best, options, priced = wcl.Estimate(crate, Quote)
+local estimateQuote = wcl.GetPriceProvider().quote
+local best, options, priced = wcl.Estimate(crate, estimateQuote)
 assert(#options == 4 and priced == 3 and best.minimum == 24 and best.average == 24)
 assert(options[1].items[1].count == 20 and options[2].minimum == nil)
 assert(options[2].items[1].count == 4 and options[3].items[1].count == 6)
 assert(options[4].items[1].count == 2)
-assert(wcl.Estimate(crate, Quote, true).minimum == 84)
-assert(wcl.Estimate(wcl.byID[264037], Quote).minimum == 600)
+assert(wcl.Estimate(crate, estimateQuote, true).minimum == 84)
+assert(wcl.Estimate(wcl.byID[264037], estimateQuote).minimum == 600)
 
 window.search:SetText("waylaid crate: expert curiosities")
 window.search.scripts.OnTextChanged(window.search)

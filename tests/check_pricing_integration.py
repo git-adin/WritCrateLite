@@ -49,6 +49,7 @@ end
 
 date = os.date
 GetServerTime = function() return 10000 end
+IsShiftKeyDown = function() return false end
 GetCurrentRegion = function() return 1 end
 UnitFactionGroup = function() return "Horde" end
 C_GameRules = { GetCurrentGameModeRecordID = function() return 15 end }
@@ -68,8 +69,8 @@ EventRegistry = {
 }
 local rows = {
     {5633, 1, 100}, {5633, 3, 900}, {5633, 10, 0},
-    {8069, 200, 600},
-    {11137, 50, 250}, {11177, 8, 32}, {11178, 2, 200},
+    {8069, 3000, 1200000}, {8069, 40, 8000}, {8069, 5, 1000},
+    {11137, 50, 250}, {11177, 8, 32}, {11178, 1, 1}, {11178, 1, 200},
     {248694, 1, 60}, {264061, 1, 1000},
 }
 C_AuctionHouse = {
@@ -117,35 +118,55 @@ Fire("PLAYER_ENTERING_WORLD")
 local quote = AuctionPriceLite.GetItemPrice
 local low, avg = quote(5633)
 assert(low == 99 and avg == nil)
-assert(wcl.Estimate(wcl.byID[264061], quote).minimum == 99)
+assert(wcl.Estimate(wcl.byID[264061], wcl.GetPriceProvider().quote).minimum == 99)
 assert(#wcl.catalog == 180)
 SlashCmdList.WRITCRATELITE("")
 local window = WritCrateLiteWindow
 assert(window:IsShown() and window.rows[1].entryID == 264061)
+assert(window.status:GetText():find("Stock unverified", 1, true))
 
 SlashCmdList.AUCTIONPRICELITE("scan")
 Tick(1)
 low, avg = quote(5633)
 assert(low == 100 and avg == 250)
 local crate = wcl.byID[248694]
-local best, options, priced = wcl.Estimate(crate, quote)
-assert(#options == 4 and priced == 3 and best.minimum == 24 and best.average == 24)
+local estimateQuote = wcl.GetPriceProvider().quote
+local best, options, priced = wcl.Estimate(crate, estimateQuote)
+assert(#options == 4 and priced == 3 and best.minimum == 24 and best.unitAverage == 4)
 assert(options[1].items[1].count == 20 and options[2].minimum == nil)
 assert(options[2].items[1].count == 4 and options[3].items[1].count == 6)
-assert(options[4].items[1].count == 2)
-assert(wcl.Estimate(crate, quote, true).minimum == 84)
-assert(wcl.Estimate(wcl.byID[264037], quote).minimum == 600)
+assert(options[4].items[1].count == 2 and options[4].minimum == 201)
+assert(wcl.Estimate(crate, estimateQuote, true).minimum == 84)
+local shot = wcl.Estimate(wcl.byID[264037], estimateQuote)
+assert(shot.minimum == 71000 and shot.unitAverage == 355)
+local forty = wcl.Estimate({ bundles = { { { itemID = 8069, count = 40 } } } }, estimateQuote)
+assert(forty.minimum == 8000 and forty.unitAverage == 200)
+local short = wcl.Estimate({ bundles = { { { itemID = 5633, count = 5 } } } }, estimateQuote)
+assert(short.minimum == nil and short.unitAverage == nil and wcl.EstimateLabel(short) == "Stock 4/5")
+
+window.search:SetText("264037")
+window.search.scripts.OnTextChanged(window.search)
+assert(window.averageLabel:GetText() == "Avg. per unit")
+assert(window.rows[1].minimum:GetText() == "71000" and window.rows[1].average:GetText() == "355")
+window.purchase:SetChecked(true)
+window.purchase.scripts.OnClick(window.purchase)
+assert(window.rows[1].minimum:GetText() == "Short stock")
+assert(window.details[1].minimum:GetText() == "Purchase 0/1")
+window.purchase:SetChecked(false)
 
 window.search:SetText("waylaid crate: expert curiosities")
 window.search.scripts.OnTextChanged(window.search)
 assert(window.rows[1].entryID == 248694 and window.rows[1].minimum:GetText() == "24")
+assert(window.details[2].minimum:GetText() == "Stock 0/4")
 window.purchase:SetChecked(true)
 window.purchase.scripts.OnClick(window.purchase)
 assert(window.rows[1].minimum:GetText() == "84")
 
 Fire("AUCTION_HOUSE_BROWSE_RESULTS_ADDED", { { itemKey = { itemID = 11135 }, minPrice = 1 } })
-assert(window.rows[1].minimum:GetText() == "64")
-assert(window.rows[1].average:GetText():find("—", 1, true))
+assert(quote(11135) == 1)
+assert(window.rows[1].minimum:GetText() == "84")
+assert(window.rows[1].average:GetText() == "4")
+assert(window.details[2].minimum:GetText() == "Stock 0/4")
 
 local function TooltipLines(itemID)
     GameTooltip.lines = {}
@@ -157,7 +178,9 @@ local writ = TooltipLines(264061)
 assert(writ:find("Turn-in zone  Moonglade", 1, true))
 assert(writ:find("AH buyout (each)  1000", 1, true))
 assert(writ:find("1 × Material 5633  100", 1, true))
-assert(writ:find("Scan average  250", 1, true))
+assert(writ:find("Avg. per unit  100", 1, true))
+assert(TooltipLines(248694):find("Stock 0/4", 1, true))
+assert(TooltipLines(5633) == "AH buyout (each)  100 · 1 available")
 assert(not TooltipLines(248694):find("Turn-in zone", 1, true))
 
 assert(TooltipLines(264078):find("Turn-in zone  Unknown", 1, true))
@@ -172,6 +195,7 @@ UnitFactionGroup = function() return "Alliance" end
 Fire("PLAYER_ENTERING_WORLD")
 assert(quote(5633) == 1)
 assert(not quote(248694))
+assert(select(2, AuctionPriceLite.GetItemCost(5633, 1)) == nil)
 
 -- Read prices without AuctionPriceLite installed, including missing quotes.
 local localProvider = AuctionPriceLite

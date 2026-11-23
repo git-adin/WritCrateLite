@@ -2,6 +2,8 @@
 -- Quest IDs and known turn-in map IDs checked against QuestieDB Forever 1.1.2.
 -- Additional turn-in maps from player reports in the Wowhead Forever writ guide
 -- and Craftman's Helper's recorded turn-ins. See README.md for sources.
+-- Four additional maps verified 2026-11-20 from Craftman's Helper 1.10.3:
+-- https://www.curseforge.com/wow/addons/craftmans-writ-helper/files/9700639
 local _, ns = ...
 
 -- Writ item ID -> { quest ID, turn-in UI map ID (when known) }
@@ -111,7 +113,7 @@ ns.turnIns = {
     [264113] = { 94313, 1446 },
     [264114] = { 94314, 1425 },
     [264115] = { 94315, 1449 },
-    [264116] = { 94316 },
+    [264116] = { 94316, 1447 },
     [264117] = { 94317, 1419 },
     [264118] = { 94318 },
     [264119] = { 94319, 1430 },
@@ -129,7 +131,7 @@ ns.turnIns = {
     [264131] = { 94331 },
     [264132] = { 94332 },
     [264133] = { 94333 },
-    [264134] = { 94334 },
+    [264134] = { 94334, 1447 },
     [264135] = { 94335 },
     [264136] = { 94336 },
     [264137] = { 94337 },
@@ -143,13 +145,13 @@ ns.turnIns = {
     [264145] = { 94345 },
     [264146] = { 94346, 1430 },
     [264147] = { 94347 },
-    [264148] = { 94348 },
+    [264148] = { 94348, 1452 },
     [264149] = { 94349 },
     [264150] = { 94350 },
     [264151] = { 94351 },
     [264152] = { 94352 },
     [264153] = { 94353, 1419 },
-    [264154] = { 94354 },
+    [264154] = { 94354, 1428 },
     [264155] = { 94355, 1430 },
     [264156] = { 94356 },
     [264157] = { 94357 },

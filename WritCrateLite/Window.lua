@@ -34,10 +34,10 @@ local function MakeRow(parent, x, y, width, nameWidth, clickable)
     return row
 end
 
-local function SetRow(row, label, minimum, average, highlighted)
+local function SetRow(row, label, option, highlighted, summary)
     row.name:SetText(label)
-    row.minimum:SetText(ns.Money(minimum))
-    row.average:SetText(ns.Money(average))
+    row.minimum:SetText(summary and option.shortage and "Short stock" or ns.EstimateLabel(option))
+    row.average:SetText(ns.Money(option.unitAverage or option.average))
     if highlighted then
         row.name:SetTextColor(1, 0.82, 0)
     else
@@ -64,7 +64,7 @@ local function RenderDetails(result)
     end
 
     for index, option in ipairs(result.options) do
-        SetRow(window.details[index], ns.MaterialLabel(option.items), option.minimum, option.average,
+        SetRow(window.details[index], ns.MaterialLabel(option.items), option,
             isCrate and option == result.best and option.minimum ~= nil)
     end
 end
@@ -73,14 +73,19 @@ local function Refresh()
     if not window or not window:IsShown() then return end
     local provider = ns.GetPriceProvider()
     local quotes = {}
-    local function Quote(itemID)
+    local function Quote(itemID, count)
         if not provider then return end
-        if not quotes[itemID] then quotes[itemID] = { provider.quote(itemID) } end
-        return unpack(quotes[itemID], 1, 2)
+        local itemQuotes = quotes[itemID]
+        if not itemQuotes then
+            itemQuotes = {}
+            quotes[itemID] = itemQuotes
+        end
+        if not itemQuotes[count] then itemQuotes[count] = { provider.quote(itemID, count) } end
+        return unpack(itemQuotes[count], 1, 3)
     end
     window.source:SetText("Price: " .. (provider and provider.name or "None"))
     window.source:SetEnabled(#ns.GetAvailablePriceProviders() > 1)
-    local averageLabel = provider and provider.averageLabel or "Average"
+    local averageLabel = ns.GetEstimateAverageLabel(provider) or "Average"
     window.averageLabel:SetText(averageLabel)
     window.detailAverageLabel:SetText(averageLabel)
 
@@ -120,7 +125,7 @@ local function Refresh()
         local result = results[first + index - 1]
         row.entryID = result and result.entry.itemID
         if result then
-            SetRow(row, result.entry.name, result.best.minimum, result.best.average, result == selected)
+            SetRow(row, result.entry.name, result.best, result == selected, true)
         else
             row:Hide()
         end
