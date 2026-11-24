@@ -16,9 +16,10 @@ Auctionator, then TradeSkillMaster. With no price provider, you can still
 browse requirements and see known turn-in zones. Click **Refresh** or reopen
 the window after updating prices in an external addon.
 
-| Provider | Estimate | Average column |
+| Provider | Estimate | Second column |
 | --- | --- | --- |
-| AuctionPriceLite 0.2.0+ | Saved minimum unit buyout | Quantity-weighted unit asking price from the last full scan |
+| AuctionPriceLite with a current stock snapshot | Cheapest scanned units up to the required quantity | Average cost per required material unit |
+| AuctionPriceLite with older scan or lookup data | Saved minimum unit buyout × required quantity | Total at the saved scan-wide average, when available |
 | Auctionator | Last scanned unit price | Unavailable |
 | TradeSkillMaster | `DBMinBuyout` | `DBMarket`, TSM's weighted historical market value |
 
@@ -27,21 +28,23 @@ tooltip uses the game's destination waypoint when it identifies a zone.
 Other writs use the bundled turn-in data and display **Unknown** when a
 destination is unavailable.
 
-The comparison multiplies each unit quote by the required quantity and sorts
-by estimated completion cost. Each crate accepts one bundle. Its row shows
-the cheapest priced bundle and the average or market value of that same
-bundle. If only average or market quotes are available, it shows the cheapest
-bundle using those quotes. The details pane shows all alternatives. A dash
-means a required quote is missing or the provider lacks that metric.
+The comparison sorts by estimated completion cost. Each crate accepts one
+bundle. Its row shows the cheapest priced bundle and the average or market
+value of that same bundle. If only average or market quotes are available, it
+shows the cheapest bundle using those quotes. The details pane shows all
+alternatives. **Short stock** means the scan could not cover the order. A
+detail such as **Stock 3/4** gives the scanned and required quantities for
+that bundle. A dash marks a missing estimate or metric.
 
 Costs assume you already have the writ or crate. Check **Include writ or crate
-purchase** in the comparison window to add its saved Auction House price.
-Estimates price the full required quantity at the saved unit rate. Actual
-buyouts can vary with listing availability, stack size and newer prices.
+purchase** in the comparison window to add the Auction House cost of one writ
+or crate. The average per material unit excludes that purchase. The stock
+estimate prorates stack buyouts, so the actual cost can vary with stack sizes,
+listing availability and price changes.
 
-Existing AuctionPriceLite scans and lookups keep supplying minimum prices.
-A fresh full scan supplies the averages. The addon uses AuctionPriceLite's
-active region, ruleset and faction market.
+Run **Scan Prices** after updating AuctionPriceLite to capture stock. Until
+then, WritCrateLite marks stock as unverified and uses saved price quotes.
+The addon uses AuctionPriceLite's active region, ruleset and faction market.
 
 ## Data and license
 
@@ -52,3 +55,9 @@ Writ requirements come from [Craftman's Helper's Forever writ catalog](https://g
 Turn-in maps were checked against [QuestieDB Forever 1.1.2](https://www.curseforge.com/wow/addons/questiedb),
 the [Wowhead Forever writ guide and player reports](https://www.wowhead.com/forever/guide/professions/craftsmans-writs-overview-recipes-rewards),
 and [Craftman's Helper's recorded turn-ins](https://github.com/emsw0rth/craftmanshelper/blob/main/CraftmansHelper/Data/TurnIns.lua).
+
+The November 21 review confirmed all 150 writ requirements, all quest IDs,
+and the turn-in maps supplied by [Craftman's Helper 1.10.3](https://www.curseforge.com/wow/addons/craftmans-writ-helper/files/9700639).
+Four maps from that release supplement the earlier references. All 30 crate item IDs and
+their bundle requirements also matched [ForeverDB 0.72.0](https://www.curseforge.com/wow/addons/foreverdb/files/all),
+build 1.60.1.70959.

@@ -25,24 +25,35 @@ for _, row in ipairs(ns.crates) do
     Add({ itemID = row[1], kind = "crate", name = row[2], bundles = bundles })
 end
 
-local function AddCost(total, unit, count)
-    if total and unit then return total + unit * count end
+local function AddCost(total, cost)
+    if total and cost then return total + cost end
 end
 
--- A missing quote makes the corresponding estimate unavailable for the whole bundle.
--- Compare averages for the same bundle shown in the minimum column.
+-- Quotes are for the requested quantity. The optional third result is scanned stock.
 function ns.Estimate(entry, quote, includePurchase)
-    local minimum, average = 0, 0
-    if includePurchase then minimum, average = quote(entry.itemID) end
+    local purchase, purchaseAverage, purchaseFound = 0, 0, nil
+    if includePurchase then purchase, purchaseAverage, purchaseFound = quote(entry.itemID, 1) end
 
     local options, best, bestAverage, priced = {}, nil, nil, 0
     for _, bundle in ipairs(entry.bundles) do
-        local option = { items = bundle, minimum = minimum, average = average }
+        local option = { items = bundle }
+        local materials, average, units, stockKnown = 0, purchaseAverage, 0, true
         for _, item in ipairs(bundle) do
-            local low, mean = quote(item.itemID)
-            option.minimum = AddCost(option.minimum, low, item.count)
-            option.average = AddCost(option.average, mean, item.count)
+            local cost, mean, found = quote(item.itemID, item.count)
+            materials = AddCost(materials, cost)
+            average = AddCost(average, mean)
+            units = units + item.count
+            stockKnown = stockKnown and found ~= nil
+            if found and found < item.count and not option.shortage then
+                option.shortage = { found = found, needed = item.count }
+            end
         end
+        if purchaseFound == 0 and not option.shortage then
+            option.shortage = { found = 0, needed = 1, purchase = true }
+        end
+        option.minimum = AddCost(purchase, materials)
+        option.average = average
+        if stockKnown and option.minimum then option.unitAverage = materials / units end
         options[#options + 1] = option
         if option.minimum then
             priced = priced + 1
@@ -54,6 +65,15 @@ function ns.Estimate(entry, quote, includePurchase)
     end
 
     return best or bestAverage or options[1], options, priced
+end
+
+function ns.EstimateLabel(option)
+    local shortage = option.shortage
+    if shortage then
+        local label = shortage.purchase and "Purchase" or "Stock"
+        return ("%s %d/%d"):format(label, shortage.found, shortage.needed)
+    end
+    return ns.Money(option.minimum)
 end
 
 function ns.Money(copper)

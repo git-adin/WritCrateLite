@@ -14,26 +14,36 @@ local function AuctionatorAPI()
     return Auctionator and Auctionator.API and Auctionator.API.v1
 end
 
+local function AuctionPriceLiteScan()
+    if type(AuctionPriceLite.GetScanTime) == "function" then
+        local scanTime, _, hasStock = AuctionPriceLite.GetScanTime()
+        return scanTime, hasStock and type(AuctionPriceLite.GetItemCost) == "function"
+    end
+end
+
 local providers = {
     {
         id = "auctionpricelite",
         name = "AuctionPriceLite",
         averageLabel = "Scan average",
+        scan = AuctionPriceLiteScan,
         available = function() return AuctionPriceLite and type(AuctionPriceLite.GetItemPrice) == "function" end,
-        quote = function(itemID)
+        quote = function(itemID, count)
+            if type(AuctionPriceLite.GetItemCost) == "function" then
+                local cost, found = AuctionPriceLite.GetItemCost(itemID, count)
+                if found ~= nil then return cost, nil, found end
+            end
             local low, average = AuctionPriceLite.GetItemPrice(itemID)
-            return ValidPrice(low), ValidPrice(average)
+            low, average = ValidPrice(low), ValidPrice(average)
+            return low and low * count, average and average * count
         end,
         status = function()
-            local scanTime, hasAverage
-            if type(AuctionPriceLite.GetScanTime) == "function" then
-                scanTime, hasAverage = AuctionPriceLite.GetScanTime()
-            end
-            if scanTime and hasAverage then
+            local scanTime, hasStock = AuctionPriceLiteScan()
+            if hasStock then
                 return "Last full scan  " .. date("%Y-%m-%d %H:%M", scanTime)
-                    .. "   ·   — means a saved price is missing"
+                    .. "   ·   Average per unit covers required materials."
             end
-            return "Run Scan Prices in AuctionPriceLite to populate scan averages."
+            return "Stock unverified. Run Scan Prices with the updated AuctionPriceLite."
         end,
     },
     {
@@ -43,8 +53,9 @@ local providers = {
             local api = AuctionatorAPI()
             return api and type(api.GetAuctionPriceByItemID) == "function"
         end,
-        quote = function(itemID)
-            return ReadPrice(AuctionatorAPI().GetAuctionPriceByItemID, addonName, itemID)
+        quote = function(itemID, count)
+            local low = ReadPrice(AuctionatorAPI().GetAuctionPriceByItemID, addonName, itemID)
+            return low and low * count
         end,
         status = function() return "Auctionator quotes use last scanned prices. Average prices are unavailable." end,
     },
@@ -53,14 +64,25 @@ local providers = {
         name = "TradeSkillMaster",
         averageLabel = "Market value",
         available = function() return TSM_API and type(TSM_API.GetCustomPriceValue) == "function" end,
-        quote = function(itemID)
+        quote = function(itemID, count)
             local item = "i:" .. itemID
             local fn = TSM_API.GetCustomPriceValue
-            return ReadPrice(fn, "DBMinBuyout", item), ReadPrice(fn, "DBMarket", item)
+            local low = ReadPrice(fn, "DBMinBuyout", item)
+            local average = ReadPrice(fn, "DBMarket", item)
+            return low and low * count, average and average * count
         end,
         status = function() return "TradeSkillMaster quotes use DBMinBuyout and DBMarket for your active market." end,
     },
 }
+
+function ns.GetEstimateAverageLabel(provider)
+    if not provider then return end
+    if provider.scan then
+        local _, hasStock = provider.scan()
+        if hasStock then return "Avg. per unit", true end
+    end
+    return provider.averageLabel, false
+end
 
 function ns.GetPriceProvider()
     local preferred = type(WritCrateLiteDB) == "table" and WritCrateLiteDB.priceProvider

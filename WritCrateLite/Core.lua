@@ -34,19 +34,25 @@ local function AddTooltipCost(tooltip, data)
     if not provider then return end
 
     local best, options, priced = ns.Estimate(entry, provider.quote)
+    local averageLabel, hasStock = ns.GetEstimateAverageLabel(provider)
     tooltip:AddLine("AH completion estimate · " .. provider.name, 0.39, 0.84, 0.73)
     if entry.kind == "writ" then
-        tooltip:AddDoubleLine(ns.MaterialLabel(best.items), ns.Money(best.minimum))
+        tooltip:AddDoubleLine(ns.MaterialLabel(best.items), ns.EstimateLabel(best))
     else
         for _, option in ipairs(options) do
             local label = ns.MaterialLabel(option.items)
             if option == best and best.minimum then label = label .. " (lowest priced)" end
-            tooltip:AddDoubleLine(label, ns.Money(option.minimum))
+            tooltip:AddDoubleLine(label, ns.EstimateLabel(option))
         end
-        if priced < #options then tooltip:AddLine("Some bundles lack price quotes.", 0.7, 0.7, 0.7) end
+        if priced < #options and not hasStock then
+            tooltip:AddLine("Some bundles lack price quotes.", 0.7, 0.7, 0.7)
+        end
     end
-    if provider.averageLabel then
-        tooltip:AddDoubleLine(provider.averageLabel, ns.Money(best.average))
+    if averageLabel and (best.unitAverage or not hasStock) then
+        tooltip:AddDoubleLine(averageLabel, ns.Money(best.unitAverage or best.average))
+    end
+    if provider.scan and not hasStock then
+        tooltip:AddLine("Stock unverified. Run a full scan with updated AuctionPriceLite.", 0.7, 0.7, 0.7)
     end
 end
 
