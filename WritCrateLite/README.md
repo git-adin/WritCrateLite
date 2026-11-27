@@ -48,16 +48,21 @@ The addon uses AuctionPriceLite's active region, ruleset and faction market.
 
 ## Data and license
 
-Writ requirements come from [Craftman's Helper's Forever writ catalog](https://github.com/emsw0rth/craftmanshelper/blob/main/CraftmansHelper/Data/Writs.lua)
+Writ requirements come from [Craftman's Helper's Forever writ catalog](https://github.com/emsw0rth/craftmanshelper/blob/8f2958cfa7002276aa9fe7d72408a429b1fb3f37/CraftmansHelper/Data/Writs.lua)
 (GPL-3.0). Crate data from [ForeverDB.net](https://foreverdb.net), client build
 1.60.1.70938. See [NOTICE.txt](NOTICE.txt) and [LICENSE](LICENSE).
 
 Turn-in maps were checked against [QuestieDB Forever 1.1.2](https://www.curseforge.com/wow/addons/questiedb),
 the [Wowhead Forever writ guide and player reports](https://www.wowhead.com/forever/guide/professions/craftsmans-writs-overview-recipes-rewards),
-and [Craftman's Helper's recorded turn-ins](https://github.com/emsw0rth/craftmanshelper/blob/main/CraftmansHelper/Data/TurnIns.lua).
+and [Craftman's Helper's recorded turn-ins](https://github.com/emsw0rth/craftmanshelper/blob/8f2958cfa7002276aa9fe7d72408a429b1fb3f37/CraftmansHelper/Data/TurnIns.lua).
 
 The November 21 review confirmed all 150 writ requirements, all quest IDs,
 and the turn-in maps supplied by [Craftman's Helper 1.10.3](https://www.curseforge.com/wow/addons/craftmans-writ-helper/files/9700639).
 Four maps from that release supplement the earlier references. All 30 crate item IDs and
 their bundle requirements also matched [ForeverDB 0.72.0](https://www.curseforge.com/wow/addons/foreverdb/files/all),
 build 1.60.1.70959.
+
+The November 27 review added 24 delivery zones from Craftman's Helper 2.1.0.
+QuestieDB Forever 1.1.6 and Wowhead Forever corroborate those destinations,
+including the Injured Soldier in Eastern Plaguelands for Imperial Plate Chest.
+The existing writ quantities and crate alternatives matched the source data.

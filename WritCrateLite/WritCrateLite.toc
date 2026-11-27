@@ -2,7 +2,7 @@
 ## Title: WritCrateLite
 ## Category: Auction House
 ## Notes: Compare the auction costs of Craftsman's Writs and Waylaid Crate bundles.
-## Version: 0.2.2
+## Version: 0.2.3
 ## OptionalDeps: AuctionPriceLite, Auctionator, TradeSkillMaster
 ## SavedVariables: WritCrateLiteDB
 ## X-License: GPL-3.0-or-later

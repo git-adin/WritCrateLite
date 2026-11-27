@@ -47,6 +47,8 @@ C_QuestLog = {
 }
 C_Map = {
     GetMapInfo = function(id)
+        if id == 1423 then return { name = "Eastern Plaguelands", mapType = 3 } end
+        if id == 1425 then return { name = "The Hinterlands", mapType = 3 } end
         if id == 1450 then return { name = "Moonglade", mapType = 3 } end
         if id == 1427 then return { name = "Searing Gorge", mapType = 3 } end
         if id == 1414 then return { name = "Kalimdor", mapType = 2 } end
@@ -125,11 +127,13 @@ assert(writ:find("1 × Material 5633  100", 1, true))
 assert(writ:find("Scan average  250", 1, true))
 assert(not TooltipLines(248694):find("Turn-in zone", 1, true))
 
-assert(TooltipLines(264078):find("Turn-in zone  Unknown", 1, true))
+assert(TooltipLines(264129):find("Turn-in zone  Eastern Plaguelands", 1, true))
+assert(TooltipLines(264078):find("Turn-in zone  The Hinterlands", 1, true))
+assert(TooltipLines(264138):find("Turn-in zone  Unknown", 1, true))
 readyQuest, waypointMap = 94278, 1427
 assert(TooltipLines(264078):find("Turn-in zone  Searing Gorge", 1, true))
 waypointMap = 1414
-assert(TooltipLines(264078):find("Turn-in zone  Unknown", 1, true))
+assert(TooltipLines(264078):find("Turn-in zone  The Hinterlands", 1, true))
 readyQuest = 94261
 assert(TooltipLines(264061):find("Turn-in zone  Moonglade", 1, true))
 
