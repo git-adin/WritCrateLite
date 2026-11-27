@@ -5,6 +5,6 @@ ForeverDB.net. Keep the data credit and this notice when redistributing the
 crate data as required by the upstream GPL-3.0 section 7(b) attribution term.
 
 Writ requirements are adapted from Craftman's Helper (GPL-3.0).
-https://github.com/emsw0rth/craftmanshelper/blob/main/CraftmansHelper/Data/Writs.lua
+https://github.com/emsw0rth/craftmanshelper/blob/8f2958cfa7002276aa9fe7d72408a429b1fb3f37/CraftmansHelper/Data/Writs.lua
 
 World of Warcraft is a trademark of Blizzard Entertainment, Inc.
