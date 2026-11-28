@@ -65,4 +65,6 @@ build 1.60.1.70959.
 The November 27 review added 24 delivery zones from Craftman's Helper 2.1.0.
 QuestieDB Forever 1.1.6 and Wowhead Forever corroborate those destinations,
 including the Injured Soldier in Eastern Plaguelands for Imperial Plate Chest.
-The existing writ quantities and crate alternatives matched the source data.
+A follow-up comparison added Eastern Plaguelands for the Goblin Jumper Cables
+XL writ, which Craftman's Helper links to Caretaker Alen. All 150 writ requirements
+and 30 crate bundles matched the current source data.
