@@ -129,7 +129,7 @@ assert(not TooltipLines(248694):find("Turn-in zone", 1, true))
 
 assert(TooltipLines(264129):find("Turn-in zone  Eastern Plaguelands", 1, true))
 assert(TooltipLines(264078):find("Turn-in zone  The Hinterlands", 1, true))
-assert(TooltipLines(264138):find("Turn-in zone  Unknown", 1, true))
+assert(TooltipLines(264138):find("Turn-in zone  Eastern Plaguelands", 1, true))
 readyQuest, waypointMap = 94278, 1427
 assert(TooltipLines(264078):find("Turn-in zone  Searing Gorge", 1, true))
 waypointMap = 1414
