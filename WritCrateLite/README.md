@@ -1,5 +1,13 @@
 # WritCrateLite
 
+Since the December 8 Forever hotfix, each Craftsman's Writ quest can be
+completed once per character. Check your quest completion before buying
+materials for another copy of a writ. The add-on shows the delivery
+requirements and turn-in location for the writ you are viewing.
+
+[Blizzard's December 8 Forever hotfixes](https://worldofwarcraft.blizzard.com/en-us/news/24315281)
+
+
 Compare the Auction House cost of completing Craftsman's Writs and Waylaid
 Crates in **World of Warcraft: Forever**.
 
